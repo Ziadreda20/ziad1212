@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>كل سنة وأنتِ طيبة يا چاسمن 🎀✨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #fff5f8 0%, #fdf2ff 50%, #fff8f0 100%);
+      --card-bg: rgba(255, 255, 255, 0.85);
+      --card-border: rgba(244, 143, 177, 0.35);
+      --text-main: #3d2c3e;
+      --text-muted: #7a5c7c;
+      --accent: #e05688;
+      --accent-soft: #fce4ec;
+      --gold: #d4a359;
+      --env-body: #f8bbd0;
+      --env-flap: #f48fb1;
+      --env-shadow: rgba(224, 86, 136, 0.22);
+      --letter-bg: #ffffff;
+    }
+
+    body.dark-mode {
+      --bg-gradient: linear-gradient(135deg, #1b1322 0%, #24172e 50%, #1a1626 100%);
+      --card-bg: rgba(42, 28, 52, 0.85);
+      --card-border: rgba(244, 143, 177, 0.25);
+      --text-main: #f9eaf2;
+      --text-muted: #cbb4c9;
+      --accent: #ff7aa8;
+      --accent-soft: rgba(255, 122, 168, 0.16);
+      --gold: #f0c37b;
+      --env-body: #ad4970;
+      --env-flap: #c85a85;
+      --env-shadow: rgba(0, 0, 0, 0.45);
+      --letter-bg: #2e1f3a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background 0.5s ease, color 0.4s ease;
+    }
+
+    /* Confetti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* Theme Toggle */
+    .theme-btn {
+      position: fixed;
+      top: 18px;
+      left: 18px;
+      z-index: 1000;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      padding: 10px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.9rem;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .theme-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    /* ==================== INTRO OVERLAY ==================== */
+    #intro-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 500;
+      background: var(--bg-gradient);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      transition: opacity 0.8s ease, visibility 0.8s ease;
+    }
+
+    #intro-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .intro-hint {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 24px;
+      animation: floatSoft 2.4s ease-in-out infinite;
+      text-align: center;
+    }
+
+    .big-envelope-wrapper {
+      position: relative;
+      width: min(360px, 90vw);
+      height: 240px;
+      cursor: pointer;
+      perspective: 1000px;
+      transition: transform 0.3s ease;
+    }
+
+    .big-envelope-wrapper:hover:not(.opened) {
+      transform: scale(1.03);
+    }
+
+    .big-envelope {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: var(--env-body);
+      border-radius: 16px;
+      box-shadow: 0 20px 45px var(--env-shadow);
+      overflow: visible;
+    }
+
+    .big-envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 130px;
+      background: var(--env-flap);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+      transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 4;
+      border-top-left-radius: 16px;
+      border-top-right-radius: 16px;
+    }
+
+    .big-envelope-wrapper.opened .big-envelope-flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    .big-envelope-pocket {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 35%, rgba(255, 255, 255, 0.18) 100%);
+      border-radius: 16px;
+      z-index: 3;
+      pointer-events: none;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+    }
+
+    .wax-seal {
+      position: absolute;
+      top: 95px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 68px;
+      height: 68px;
+      background: radial-gradient(circle at 30% 30%, #ffd54f, #d4a359);
+      border-radius: 50%;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.7rem;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    .big-envelope-wrapper.opened .wax-seal {
+      opacity: 0;
+      transform: translateX(-50%) scale(0.5);
+      pointer-events: none;
+    }
+
+    .env-front-label {
+      position: absolute;
+      bottom: 24px;
+      width: 100%;
+      text-align: center;
+      z-index: 4;
+      color: #fff;
+      font-weight: 800;
+      font-size: 1.25rem;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+      transition: opacity 0.3s ease;
+    }
+
+    .big-envelope-wrapper.opened .env-front-label {
+      opacity: 0;
+    }
+
+    /* Revealed Greeting Card from Intro Envelope */
+    .intro-greeting-card {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -45%) scale(0.85);
+      width: min(520px, 92vw);
+      background: var(--letter-bg);
+      border: 2px solid var(--card-border);
+      border-radius: 24px;
+      padding: 32px 26px;
+      text-align: center;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.18);
+      z-index: 600;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .intro-greeting-card.show {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .intro-greeting-card h2 {
+      color: var(--accent);
+      font-size: 1.75rem;
+      margin-bottom: 14px;
+    }
+
+    .intro-greeting-card p {
+      font-size: 1.08rem;
+      line-height: 1.9;
+      color: var(--text-main);
+      margin-bottom: 22px;
+    }
+
+    .enter-site-btn {
+      background: linear-gradient(135deg, #e05688, #f07da6);
+      color: #fff;
+      border: none;
+      padding: 13px 28px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(224, 86, 136, 0.35);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .enter-site-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 30px rgba(224, 86, 136, 0.45);
+    }
+
+    /* ==================== MAIN CONTENT ==================== */
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 70px 20px 60px;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .container.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    header.hero {
+      text-align: center;
+      margin-bottom: 45px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 6px 18px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      margin-bottom: 14px;
+    }
+
+    header.hero h1 {
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 800;
+      margin-bottom: 12px;
+      line-height: 1.3;
+    }
+
+    header.hero p {
+      font-size: 1.12rem;
+      color: var(--text-muted);
+      max-width: 600px;
+      margin: 0 auto;
+      line-height: 1.8;
+    }
+
+    /* Cake Section */
+    .cake-section {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 26px;
+      padding: 32px 20px;
+      text-align: center;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.05);
+      margin-bottom: 45px;
+    }
+
+    .cake-container {
+      position: relative;
+      width: 180px;
+      height: 165px;
+      margin: 15px auto 18px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .candle {
+      position: absolute;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 16px;
+      height: 44px;
+      background: repeating-linear-gradient(
+        45deg,
+        #fff,
+        #fff 5px,
+        #ff80ab 5px,
+        #ff80ab 10px
+      );
+      border-radius: 6px;
+      z-index: 3;
+    }
+
+    .flame {
+      position: absolute;
+      top: -22px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 16px;
+      height: 24px;
+      background: radial-gradient(circle at 50% 70%, #fff59d, #ff9800 60%, #ff5722);
+      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+      box-shadow: 0 0 18px #ffb300, 0 0 30px #ff8f00;
+      animation: flicker 0.9s infinite alternate;
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    .flame.blown {
+      opacity: 0;
+      transform: translateX(-50%) scale(0);
+    }
+
+    .cake-top {
+      position: absolute;
+      top: 58px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 130px;
+      height: 42px;
+      background: #f8bbd0;
+      border-radius: 16px 16px 8px 8px;
+      border-bottom: 6px solid #fff;
+      z-index: 2;
+    }
+
+    .cake-bottom {
+      position: absolute;
+      top: 96px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 164px;
+      height: 52px;
+      background: #f48fb1;
+      border-radius: 12px 12px 18px 18px;
+      box-shadow: 0 8px 0 #e05688;
+    }
+
+    .cake-status {
+      font-weight: 700;
+      color: var(--accent);
+      font-size: 1.05rem;
+    }
+
+    /* Envelopes Grid */
+    .section-title {
+      text-align: center;
+      font-size: 1.65rem;
+      margin-bottom: 10px;
+    }
+
+    .section-subtitle {
+      text-align: center;
+      color: var(--text-muted);
+      margin-bottom: 28px;
+    }
+
+    .envelopes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 22px;
+      margin-bottom: 48px;
+    }
+
+    .mini-envelope {
+      background: var(--card-bg);
+      border: 1.5px solid var(--card-border);
+      border-radius: 22px;
+      padding: 26px 20px;
+      text-align: center;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      backdrop-filter: blur(10px);
+    }
+
+    .mini-envelope:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 16px 32px var(--env-shadow);
+    }
+
+    .mini-env-icon {
+      font-size: 2.6rem;
+      margin-bottom: 12px;
+      display: inline-block;
+      transition: transform 0.4s ease;
+    }
+
+    .mini-envelope:hover .mini-env-icon {
+      transform: scale(1.12) rotate(-4deg);
+    }
+
+    .mini-envelope h3 {
+      font-size: 1.15rem;
+      margin-bottom: 6px;
+      color: var(--accent);
+    }
+
+    .mini-envelope span {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    /* Modal for Envelope Letters */
+    .letter-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 12, 24, 0.6);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 800;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.35s ease;
+    }
+
+    .letter-modal.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .letter-paper {
+      background: var(--letter-bg);
+      border: 2px solid var(--card-border);
+      border-radius: 24px;
+      max-width: 500px;
+      width: 100%;
+      padding: 32px 26px;
+      position: relative;
+      transform: translateY(24px) scale(0.95);
+      transition: transform 0.35s ease;
+      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.25);
+      text-align: center;
+    }
+
+    .letter-modal.active .letter-paper {
+      transform: translateY(0) scale(1);
+    }
+
+    .letter-paper h3 {
+      color: var(--accent);
+      font-size: 1.5rem;
+      margin-bottom: 14px;
+    }
+
+    .letter-paper p {
+      font-size: 1.08rem;
+      line-height: 1.95;
+      margin-bottom: 22px;
+    }
+
+    .close-letter-btn {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: none;
+      padding: 10px 24px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Wish Section */
+    .wish-box {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 26px;
+      padding: 30px 24px;
+      text-align: center;
+      backdrop-filter: blur(12px);
+    }
+
+    .wish-box h3 {
+      font-size: 1.4rem;
+      margin-bottom: 10px;
+    }
+
+    .wish-input-group {
+      display: flex;
+      gap: 10px;
+      max-width: 520px;
+      margin: 18px auto 0;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .wish-input-group input {
+      flex: 1;
+      min-width: 220px;
+      padding: 13px 18px;
+      border-radius: 999px;
+      border: 1.5px solid var(--card-border);
+      background: var(--letter-bg);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    .wish-input-group button {
+      background: linear-gradient(135deg, #e05688, #f07da6);
+      color: #fff;
+      border: none;
+      padding: 13px 24px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    #wish-result {
+      margin-top: 16px;
+      font-weight: 700;
+      color: var(--accent);
+      min-height: 28px;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 45px;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    @keyframes flicker {
+      0% { transform: translateX(-50%) scale(1) rotate(-2deg); }
+      100% { transform: translateX(-50%) scale(1.08) rotate(2deg); }
+    }
+
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <button class="theme-btn" id="themeToggle">🌙 إضاءة مسائية</button>
+
+  <!-- ==================== 1. INTRO ENVELOPE SCREEN ==================== -->
+  <section id="intro-screen">
+    <div class="intro-hint">✨ عندك رسالة خاصة بمناسبة النهاردة.. اضغطي على الظرف ✨</div>
+
+    <div class="big-envelope-wrapper" id="bigEnvelope">
+      <div class="big-envelope">
+        <div class="big-envelope-flap"></div>
+        <div class="big-envelope-pocket"></div>
+        <div class="wax-seal">💌</div>
+        <div class="env-front-label">إلى أجمل چاسمن 🎀</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Revealed Card from First Envelope -->
+  <div class="intro-greeting-card" id="introCard">
+    <h2>كل سنة وأنتِ طيبة يا چاسمن 🎂✨</h2>
+    <p>
+      النهاردة مش يوم عادي، ده اليوم اللي نورتي فيه الدنيا!<br>
+      بتمنالك سنة جديدة مليانة فرحة، راحة بال، ونجاحات تليق بقلبك الجميل.<br>
+      ويا رب أشوفك دايماً في أعلى المراتب، وتبقي <strong>أشطر وأنجح إعلامية</strong> في الدنيا وصوتك وحضورك يملى الشاشات بكل خير وتألق 🎙️🌟
+    </p>
+    <button class="enter-site-btn" id="enterSiteBtn">كمّلي الاحتفال وافتحي باقي المفاجآت 🎉</button>
+  </div>
+
+  <!-- ==================== 2. MAIN BIRTHDAY PAGE ==================== -->
+  <main class="container" id="mainContent">
+    <header class="hero">
+      <div class="badge">🎀 عيد ميلاد سعيد يا چاسمن 🎀</div>
+      <h1>سنة جديدة تشبه جمال روحك ✨</h1>
+      <p>
+        صفحة معمولة مخصوص عشان تفكرك قد إيه وجودك جميل، وقد إيه كلنا واثقين إن اللي جاي في حياتك أحلى بكتير.
+      </p>
+    </header>
+
+    <!-- Interactive Cake -->
+    <section class="cake-section">
+      <h2>اتمني أمنية واضغطي على التورتة 🎂</h2>
+      <div class="cake-container" id="cakeBtn" title="اضغطي لتطفي الشمعة">
+        <div class="candle">
+          <div class="flame" id="candleFlame"></div>
+        </div>
+        <div class="cake-top"></div>
+        <div class="cake-bottom"></div>
+      </div>
+      <div class="cake-status" id="cakeStatus">الشمعة منورة.. اضغطي عليها عشان تطفيها ✨</div>
+    </section>
+
+    <!-- 4 Interactive Envelopes -->
+    <h2 class="section-title">ظروف رسايل ليكِ 💌</h2>
+    <p class="section-subtitle">افتحي كل ظرف وشوفي الرسالة اللي مستنياكِ جواه</p>
+
+    <section class="envelopes-grid">
+      <div class="mini-envelope" data-title="إعلامية المستقبل 🎙️✨" data-text="يا چاسمن، عندك طاقة وحضور يخلوا الكاميرا والمايك يحبوكي من أول لحظة. بتمنالك من كل قلبي تحققي حلمك وتبقي إعلامية كبيرة ومؤثرة، وكل خطوة في مجالك ترفع راسك وتفرح قلبك.">
+        <div class="mini-env-icon">🎙️</div>
+        <h3>ظرف المستقبل</h3>
+        <span>اضغطي لفتح الرسالة</span>
+      </div>
+
+      <div class="mini-envelope" data-title="لقلبك الجميل 🌸" data-text="أنتِ من الناس اللي وجودهم بيفرق وبيسيب أثر حلو في أي مكان. ربنا يديم عليكِ طيبة قلبك وضحكتك اللي بتنور الدنيا، ويبعد عنك أي ضيق أو زعل.">
+        <div class="mini-env-icon">🌸</div>
+        <h3>ظرف السعادة</h3>
+        <span>اضغطي لفتح الرسالة</span>
+      </div>
+
+      <div class="mini-envelope" data-title="سنة كلها إنجازات 🌟" data-text="السنة دي بإذن الله هتكون بداية لكل حاجة حلوة بتحلمي بيها. خطوة ورا خطوة هتبني اسمك ومكانتك، وهتفتكري الأيام دي وأنتِ فخورة بكل اللي وصلتيله.">
+        <div class="mini-env-icon">🌟</div>
+        <h3>ظرف النجاح</h3>
+        <span>اضغطي لفتح الرسالة</span>
+      </div>
+
+      <div class="mini-envelope" data-title="دعوة من القلب 🤍" data-text="كل سنة وأنتِ بخير وصحة وسلامة يا چاسمن، ودايماً محاطة بالناس اللي بتحبك وبتتمنالك الخير من قلبها. عيد ميلاد سعيد يا أجمل چاسمن!">
+        <div class="mini-env-icon">🤍</div>
+        <h3>ظرف الأمنيات</h3>
+        <span>اضغطي لفتح الرسالة</span>
+      </div>
+    </section>
+
+    <!-- New Year Wish -->
+    <section class="wish-box">
+      <h3>اكتبي أمنيتك للسنة الجديدة ✨</h3>
+      <p style="color: var(--text-muted);">اكتبي حلم نفسك تحققيه السنة دي واحتفلي بيه</p>
+      <div class="wish-input-group">
+        <input type="text" id="wishInput" placeholder="مثلاً: أبقى إعلامية مشهورة وناجحة..." />
+        <button id="saveWishBtn">احتفلي بالأمنية 🎉</button>
+      </div>
+      <div id="wish-result"></div>
+    </section>
+
+    <footer>
+      صُنع بكل حب وتقدير مخصوص لـ چاسمن 🎀✨
+    </footer>
+  </main>
+
+  <!-- Modal for Mini Envelopes -->
+  <div class="letter-modal" id="letterModal">
+    <div class="letter-paper">
+      <h3 id="modalTitle"></h3>
+      <p id="modalText"></p>
+      <button class="close-letter-btn" id="closeModalBtn">اقفلي الظرف 💌</button>
+    </div>
+  </div>
+
+  <script>
+    // ==================== CONFETTI ENGINE ====================
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function launchConfetti(count = 90) {
+      const colors = ['#e05688', '#f48fb1', '#ffd54f', '#ba68c8', '#4dd0e1', '#ff8a65'];
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height - canvas.height,
+          w: Math.random() * 10 + 6,
+          h: Math.random() * 6 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          speedY: Math.random() * 3 + 2,
+          speedX: (Math.random() - 0.5) * 2.5,
+          angle: Math.random() * 360,
+          spin: (Math.random() - 0.5) * 6
+        });
+      }
+    }
+
+    function updateConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach((p, idx) => {
+        p.y += p.speedY;
+        p.x += p.speedX;
+        p.angle += p.spin;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.angle * Math.PI) / 180);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+        if (p.y > canvas.height + 20) particles.splice(idx, 1);
+      });
+      requestAnimationFrame(updateConfetti);
+    }
+    updateConfetti();
+
+    // ==================== INTRO ENVELOPE LOGIC ====================
+    const bigEnvelope = document.getElementById('bigEnvelope');
+    const introCard = document.getElementById('introCard');
+    const introScreen = document.getElementById('intro-screen');
+    const enterSiteBtn = document.getElementById('enterSiteBtn');
+    const mainContent = document.getElementById('mainContent');
+
+    bigEnvelope.addEventListener('click', () => {
+      if (bigEnvelope.classList.contains('opened')) return;
+      bigEnvelope.classList.add('opened');
+      launchConfetti(120);
+      setTimeout(() => {
+        introCard.classList.add('show');
+      }, 550);
+    });
+
+    enterSiteBtn.addEventListener('click', () => {
+      introCard.classList.remove('show');
+      introScreen.classList.add('hidden');
+      mainContent.classList.add('visible');
+      launchConfetti(80);
+    });
+
+    // ==================== CAKE CANDLE LOGIC ====================
+    const cakeBtn = document.getElementById('cakeBtn');
+    const candleFlame = document.getElementById('candleFlame');
+    const cakeStatus = document.getElementById('cakeStatus');
+    let candleBlown = false;
+
+    cakeBtn.addEventListener('click', () => {
+      candleBlown = !candleBlown;
+      if (candleBlown) {
+        candleFlame.classList.add('blown');
+        cakeStatus.textContent = 'هييييه! كل سنة وأنتِ طيبة يا چاسمن 🥳🎂 (اضغطي تاني لو حابة تولعيها)';
+        launchConfetti(110);
+      } else {
+        candleFlame.classList.remove('blown');
+        cakeStatus.textContent = 'الشمعة منورة تاني.. اتمني أمنية جديدة ✨';
+      }
+    });
+
+    // ==================== MINI ENVELOPES MODAL ====================
+    const letterModal = document.getElementById('letterModal');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalText = document.getElementById('modalText');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+
+    document.querySelectorAll('.mini-envelope').forEach(env => {
+      env.addEventListener('click', () => {
+        modalTitle.textContent = env.dataset.title;
+        modalText.textContent = env.dataset.text;
+        letterModal.classList.add('active');
+        launchConfetti(45);
+      });
+    });
+
+    closeModalBtn.addEventListener('click', () => {
+      letterModal.classList.remove('active');
+    });
+
+    letterModal.addEventListener('click', (e) => {
+      if (e.target === letterModal) letterModal.classList.remove('active');
+    });
+
+    // ==================== NEW YEAR WISH ====================
+    const wishInput = document.getElementById('wishInput');
+    const saveWishBtn = document.getElementById('saveWishBtn');
+    const wishResult = document.getElementById('wish-result');
+
+    saveWishBtn.addEventListener('click', () => {
+      const val = wishInput.value.trim();
+      if (!val) {
+        wishResult.textContent = 'اكتبي أمنيتك الأول يا چاسمن ✨';
+        return;
+      }
+      wishResult.textContent = `يا رب تتحقق أمنيتك: "${val}" وتفرحي بيها قريب أوي 🌟🎉`;
+      wishInput.value = '';
+      launchConfetti(100);
+    });
+
+    // ==================== DARK / LIGHT THEME ====================
+    const themeToggle = document.getElementById('themeToggle');
+    themeToggle.addEventListener('click', () => {
+      document.body.classList.toggle('dark-mode');
+      const isDark = document.body.classList.contains('dark-mode');
+      themeToggle.textContent = isDark ? '☀️ إضاءة نهارية' : '🌙 إضاءة مسائية';
+    });
+  </script>
+</body>
+</html>
